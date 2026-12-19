@@ -6,26 +6,41 @@
 <meta name="robots" content="noindex">
 <title>トークを開く</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 28rem; margin: 4rem auto; padding: 0 1rem; color: #222; line-height: 1.7; }
-  a.btn { display: inline-block; margin-top: .5rem; padding: .6rem 1.2rem; border-radius: .5rem; background: #c96442; color: #fff; text-decoration: none; }
+  body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 5rem auto; padding: 0 1rem; color: #222; line-height: 1.7; text-align: center; }
+  a.btn { display: inline-block; margin: 1rem 0; padding: 1.1rem 2.6rem; border-radius: .7rem; background: #c96442; color: #fff; text-decoration: none; font-size: 1.4rem; font-weight: bold; }
+  a.btn:hover { background: #b4532f; }
   .muted { color: #777; font-size: .9rem; }
 </style>
 </head>
 <body>
-<p id="msg">Claudeのトークを開いています…</p>
+<p id="msg">押すと、Claudeのトークが開きます。</p>
 <p id="fallback" hidden><a class="btn" id="open" href="#">トークを開く</a></p>
-<p class="muted" id="note" hidden>開いたら、このタブは閉じて大丈夫です。</p>
+<p class="muted" id="note" hidden>トークが開くと、このタブは自動で閉じます。</p>
 <script>
   // ?s=local_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx のトークだけを開く（ほかの行き先には飛ばさない）
   var s = new URLSearchParams(location.search).get("s") || "";
   var msg = document.getElementById("msg");
+  var note = document.getElementById("note");
+
+  function closeSoon() {
+    // アプリが前に出てこのタブが見えなくなったら閉じる。ブラウザが閉じさせないときは、案内だけ変える
+    setTimeout(function () {
+      window.close();
+      setTimeout(function () { note.textContent = "このタブは閉じて大丈夫です（ブラウザの決まりで自動では閉じられませんでした）。"; }, 300);
+    }, 400);
+  }
+
   if (/^local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s)) {
     var url = "claude://claude.ai/epitaxy/" + s;
-    document.getElementById("open").href = url;
+    var btn = document.getElementById("open");
+    btn.href = url;
     document.getElementById("fallback").hidden = false;
-    document.getElementById("note").hidden = false;
-    msg.textContent = "Claudeのトークを開いています… 開かないときは下のボタンを押してください。";
-    location.href = url;
+    note.hidden = false;
+    btn.addEventListener("click", function () {
+      window.addEventListener("blur", closeSoon, { once: true });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) closeSoon(); }, { once: true });
+    });
+    btn.focus();
   } else {
     msg.textContent = "開くトークが指定されていません。スプレッドシートの「開く」から来てください。";
   }
