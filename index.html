@@ -15,23 +15,12 @@
 <body>
 <p id="msg">押すと、Claudeのトークが開きます。</p>
 <p id="fallback" hidden><a class="btn" id="open" href="#">トークを開く</a></p>
-<p class="muted" id="note" hidden>トークが開くと、このタブは自動で閉じます。</p>
+<p class="muted" id="note" hidden>「Claudeを開きますか？」と出たら「開く」を押してください。トークが開いたら、このタブは閉じて大丈夫です。</p>
 <script>
   // ?s=local_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx のトークだけを開く（ほかの行き先には飛ばさない）
   var s = new URLSearchParams(location.search).get("s") || "";
   var msg = document.getElementById("msg");
   var note = document.getElementById("note");
-
-  function closeSoon() {
-    // アプリが前に出てこのタブが見えなくなったら閉じる。ブラウザが閉じさせないときは、案内だけ変える
-    setTimeout(function () {
-      window.close();
-      setTimeout(function () {
-        if (document.documentElement.dataset.talkExt) return;   // 拡張機能が入っていれば、閉じるのは拡張機能に任せる
-        note.textContent = "このタブは閉じて大丈夫です（ブラウザの決まりで自動では閉じられませんでした）。";
-      }, 300);
-    }, 400);
-  }
 
   if (/^local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s)) {
     var url = "claude://claude.ai/epitaxy/" + s;
@@ -39,10 +28,6 @@
     btn.href = url;
     document.getElementById("fallback").hidden = false;
     note.hidden = false;
-    btn.addEventListener("click", function () {
-      window.addEventListener("blur", closeSoon, { once: true });
-      document.addEventListener("visibilitychange", function () { if (document.hidden) closeSoon(); }, { once: true });
-    });
     btn.focus();
   } else {
     msg.textContent = "開くトークが指定されていません。スプレッドシートの「開く」から来てください。";
