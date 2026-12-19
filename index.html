@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>トークを開く</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 28rem; margin: 4rem auto; padding: 0 1rem; color: #222; line-height: 1.7; }
+  a.btn { display: inline-block; margin-top: .5rem; padding: .6rem 1.2rem; border-radius: .5rem; background: #c96442; color: #fff; text-decoration: none; }
+  .muted { color: #777; font-size: .9rem; }
+</style>
+</head>
+<body>
+<p id="msg">Claudeのトークを開いています…</p>
+<p id="fallback" hidden><a class="btn" id="open" href="#">トークを開く</a></p>
+<p class="muted" id="note" hidden>開いたら、このタブは閉じて大丈夫です。</p>
+<script>
+  // ?s=local_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx のトークだけを開く（ほかの行き先には飛ばさない）
+  var s = new URLSearchParams(location.search).get("s") || "";
+  var msg = document.getElementById("msg");
+  if (/^local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s)) {
+    var url = "claude://claude.ai/epitaxy/" + s;
+    document.getElementById("open").href = url;
+    document.getElementById("fallback").hidden = false;
+    document.getElementById("note").hidden = false;
+    msg.textContent = "Claudeのトークを開いています… 開かないときは下のボタンを押してください。";
+    location.href = url;
+  } else {
+    msg.textContent = "開くトークが指定されていません。スプレッドシートの「開く」から来てください。";
+  }
+</script>
+</body>
+</html>
