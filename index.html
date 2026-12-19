@@ -26,7 +26,10 @@
     // アプリが前に出てこのタブが見えなくなったら閉じる。ブラウザが閉じさせないときは、案内だけ変える
     setTimeout(function () {
       window.close();
-      setTimeout(function () { note.textContent = "このタブは閉じて大丈夫です（ブラウザの決まりで自動では閉じられませんでした）。"; }, 300);
+      setTimeout(function () {
+        if (document.documentElement.dataset.talkExt) return;   // 拡張機能が入っていれば、閉じるのは拡張機能に任せる
+        note.textContent = "このタブは閉じて大丈夫です（ブラウザの決まりで自動では閉じられませんでした）。";
+      }, 300);
     }, 400);
   }
 
